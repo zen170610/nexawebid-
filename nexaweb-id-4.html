@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexaWeb ID — Jasa Pembuatan Website Professional</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+<style>
+:root {
+  --bg: #03050f;
+  --surface: #080d1e;
+  --accent: #00e5ff;
+  --accent2: #7c3aed;
+  --accent3: #f59e0b;
+  --text: #e8eaf0;
+  --muted: #6b7280;
+  --border: rgba(0,229,255,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CUSTOM CURSOR */
+.cursor {
+  position: fixed;
+  width: 10px; height: 10px;
+  background: var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 0.3s, height 0.3s, background 0.3s;
+  mix-blend-mode: screen;
+}
+.cursor-ring {
+  position: fixed;
+  width: 38px; height: 38px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  opacity: 0.5;
+  transition: all 0.12s ease;
+}
+
+/* THREE.JS CANVAS */
+#canvas-hero {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* NOISE OVERLAY */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.4;
+}
+
+/* NAVBAR */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 22px 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(3,5,15,0.0);
+  backdrop-filter: blur(0px);
+  border-bottom: 1px solid transparent;
+  transition: all 0.5s ease;
+}
+nav.scrolled {
+  background: rgba(3,5,15,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom-color: var(--border);
+}
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.4rem;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.nav-logo span { color: var(--accent); }
+.nav-links {
+  display: flex;
+  gap: 38px;
+  list-style: none;
+}
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  transition: color 0.3s;
+}
+.nav-links a:hover { color: var(--accent); }
+.nav-cta {
+  padding: 10px 24px;
+  background: var(--accent);
+  color: #000 !important;
+  border-radius: 100px;
+  font-weight: 600 !important;
+  font-size: 0.85rem !important;
+  letter-spacing: 0.02em;
+  transition: all 0.3s !important;
+}
+.nav-cta:hover { background: #fff !important; color: #000 !important; transform: scale(1.04); }
+
+/* SECTIONS */
+section {
+  position: relative;
+  z-index: 2;
+}
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 40px 80px;
+  flex-direction: column;
+}
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0,229,255,0.08);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 6px 18px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 36px;
+  opacity: 0;
+}
+.hero-tag .dot {
+  width: 6px; height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse-dot 2s infinite;
+}
+@keyframes pulse-dot {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:0.4; transform:scale(0.7); }
+}
+.hero-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(3.2rem, 9vw, 8rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  color: #fff;
+  opacity: 0;
+  transform: translateY(60px);
+  max-width: 1000px;
+}
+.hero-title .line { overflow: hidden; display: block; }
+.hero-title em {
+  font-style: normal;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  margin-top: 32px;
+  font-size: 1.15rem;
+  color: var(--muted);
+  max-width: 560px;
+  line-height: 1.7;
+  opacity: 0;
+  font-weight: 300;
+}
+.hero-actions {
+  margin-top: 52px;
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  opacity: 0;
+}
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--accent);
+  color: #000;
+  padding: 16px 36px;
+  border-radius: 100px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  letter-spacing: 0.01em;
+  transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  border: none; cursor: none;
+}
+.btn-primary:hover { background: #fff; transform: translateY(-3px) scale(1.03); box-shadow: 0 20px 60px rgba(0,229,255,0.3); }
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  color: var(--text);
+  padding: 15px 36px;
+  border-radius: 100px;
+  font-weight: 500;
+  font-size: 0.95rem;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  transition: all 0.3s ease;
+  cursor: none;
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,0.05); }
+.scroll-hint {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.scroll-line {
+  width: 1px;
+  height: 50px;
+  background: linear-gradient(to bottom, var(--accent), transparent);
+  animation: scroll-anim 2s ease-in-out infinite;
+}
+@keyframes scroll-anim {
+  0%,100% { opacity:1; transform:scaleY(1); }
+  50% { opacity:0.3; transform:scaleY(0.5); }
+}
+
+/* STATS BAR */
+.stats-bar {
+  padding: 50px 60px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  background: var(--border);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.stat-item {
+  background: var(--bg);
+  padding: 36px 40px;
+  text-align: center;
+  position: relative;
+}
+.stat-item::after {
+  content: '';
+  position: absolute;
+  top: 50%; right: 0;
+  transform: translateY(-50%);
+  height: 60%;
+  width: 1px;
+  background: var(--border);
+}
+.stat-item:last-child::after { display: none; }
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.stat-label {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: 8px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* SERVICES */
+.services {
+  padding: 140px 60px;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+.section-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 20px;
+  opacity: 0;
+}
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  max-width: 700px;
+  opacity: 0;
+  transform: translateY(40px);
+}
+.section-title em {
+  font-style: normal;
+  color: var(--accent);
+}
+.services-grid {
+  margin-top: 80px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: var(--border);
+}
+.service-card {
+  background: var(--surface);
+  padding: 50px 44px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.4s ease;
+  opacity: 0;
+  transform: translateY(50px);
+}
+.service-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(0,229,255,0.04), transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.service-card:hover::before { opacity: 1; }
+.service-card:hover { background: #0d1628; }
+.service-icon {
+  width: 56px; height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  margin-bottom: 28px;
+  background: rgba(0,229,255,0.08);
+  border: 1px solid var(--border);
+  position: relative;
+  z-index: 1;
+}
+.service-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  position: relative;
+  z-index: 1;
+}
+.service-desc {
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.75;
+  position: relative;
+  z-index: 1;
+}
+.service-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 28px;
+  font-size: 0.82rem;
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  position: relative;
+  z-index: 1;
+  transition: gap 0.3s;
+}
+.service-card:hover .service-arrow { gap: 12px; }
+
+/* PROCESS */
+.process-section {
+  padding: 140px 60px;
+  background: var(--surface);
+  position: relative;
+  overflow: hidden;
+}
+.process-section::before {
+  content: '';
+  position: absolute;
+  top: -200px; right: -200px;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(124,58,237,0.12), transparent 70%);
+  border-radius: 50%;
+}
+.process-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+}
+.process-steps {
+  margin-top: 80px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 40px;
+  position: relative;
+}
+.process-steps::before {
+  content: '';
+  position: absolute;
+  top: 28px;
+  left: 14%;
+  right: 14%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--border), transparent);
+}
+.process-step {
+  text-align: center;
+  opacity: 0;
+  transform: translateY(40px);
+}
+.step-num {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--accent);
+  margin: 0 auto 24px;
+  position: relative;
+  z-index: 1;
+  transition: all 0.4s;
+}
+.process-step:hover .step-num {
+  background: var(--accent);
+  color: #000;
+  border-color: var(--accent);
+  box-shadow: 0 0 30px rgba(0,229,255,0.4);
+}
+.step-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.step-desc {
+  font-size: 0.84rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* PRICING */
+.pricing {
+  padding: 140px 60px;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+.pricing-grid {
+  margin-top: 80px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.price-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 48px 40px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s;
+  opacity: 0;
+  transform: translateY(60px);
+}
+.price-card:hover { transform: translateY(-8px); box-shadow: 0 40px 80px rgba(0,0,0,0.4); }
+.price-card.featured {
+  background: linear-gradient(145deg, #080d1e, #0d1432);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 40px 80px rgba(0,229,255,0.1);
+}
+.price-card.featured::before {
+  content: '⭐ TERPOPULER';
+  position: absolute;
+  top: 22px; right: 22px;
+  background: var(--accent);
+  color: #000;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  padding: 5px 12px;
+  border-radius: 100px;
+}
+.price-plan {
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+.price-amount {
+  font-family: 'Syne', sans-serif;
+  font-size: 3rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.price-amount span {
+  font-size: 1.1rem;
+  color: var(--muted);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.price-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 36px;
+}
+.price-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 28px 0;
+}
+.price-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 40px;
+}
+.price-features li {
+  font-size: 0.88rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.price-features li::before {
+  content: '✓';
+  width: 22px; height: 22px;
+  background: rgba(0,229,255,0.1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.btn-price {
+  display: block;
+  text-align: center;
+  padding: 14px;
+  border-radius: 100px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: all 0.3s;
+  cursor: none;
+}
+.btn-price-outline {
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.btn-price-outline:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,0.04); }
+.btn-price-solid {
+  background: var(--accent);
+  color: #000;
+}
+.btn-price-solid:hover { background: #fff; transform: scale(1.02); }
+
+/* TESTIMONIALS */
+.testimonials {
+  padding: 140px 60px;
+  background: var(--surface);
+  position: relative;
+  overflow: hidden;
+}
+.testimonials::before {
+  content: '';
+  position: absolute;
+  bottom: -200px; left: -200px;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0,229,255,0.07), transparent 70%);
+  border-radius: 50%;
+}
+.testimonials-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+}
+.testi-grid {
+  margin-top: 80px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.testi-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 40px;
+  opacity: 0;
+  transform: translateY(40px);
+  transition: border-color 0.3s;
+}
+.testi-card:hover { border-color: rgba(0,229,255,0.3); }
+.testi-stars {
+  color: var(--accent3);
+  font-size: 0.9rem;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+.testi-text {
+  font-size: 0.92rem;
+  color: var(--text);
+  line-height: 1.8;
+  font-weight: 300;
+  margin-bottom: 28px;
+  font-style: italic;
+}
+.testi-author {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.testi-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1rem;
+  color: #000;
+}
+.testi-name {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.testi-role {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* CTA SECTION */
+.cta-section {
+  padding: 160px 60px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.cta-glow {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 700px; height: 400px;
+  background: radial-gradient(ellipse, rgba(0,229,255,0.08) 0%, rgba(124,58,237,0.06) 50%, transparent 70%);
+  pointer-events: none;
+}
+.cta-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 800px;
+  margin: 0 auto;
+}
+.cta-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.8rem, 6vw, 5.5rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  margin-bottom: 28px;
+  opacity: 0;
+  transform: translateY(40px);
+}
+.cta-title em {
+  font-style: normal;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.cta-sub {
+  font-size: 1.05rem;
+  color: var(--muted);
+  margin-bottom: 52px;
+  opacity: 0;
+}
+.cta-buttons {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  opacity: 0;
+}
+.wa-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: #25D366;
+  color: #fff;
+  padding: 18px 42px;
+  border-radius: 100px;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  cursor: none;
+  border: none;
+}
+.wa-btn:hover { background: #128C7E; transform: translateY(-4px) scale(1.04); box-shadow: 0 24px 60px rgba(37,211,102,0.35); }
+.wa-icon { font-size: 1.3rem; }
+
+/* FOOTER */
+footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.footer-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+}
+.footer-logo span { color: var(--accent); }
+.footer-copy {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.footer-links {
+  display: flex;
+  gap: 28px;
+  list-style: none;
+}
+.footer-links a {
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.footer-links a:hover { color: var(--accent); }
+
+/* FLOATING WA */
+.float-wa {
+  position: fixed;
+  bottom: 34px;
+  right: 34px;
+  z-index: 200;
+  width: 60px; height: 60px;
+  background: #25D366;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  text-decoration: none;
+  box-shadow: 0 8px 30px rgba(37,211,102,0.4);
+  animation: float-wa 3s ease-in-out infinite;
+  cursor: none;
+}
+@keyframes float-wa {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.float-wa::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(37,211,102,0.4);
+  animation: wa-pulse 2s ease-in-out infinite;
+}
+@keyframes wa-pulse {
+  0% { transform: scale(1); opacity:1; }
+  100% { transform: scale(1.5); opacity:0; }
+}
+
+/* REVEAL LINE */
+.reveal-line {
+  overflow: hidden;
+}
+
+@media(max-width:900px) {
+  nav { padding: 20px 28px; }
+  .nav-links { display: none; }
+  .services { padding: 80px 28px; }
+  .services-grid { grid-template-columns: 1fr; }
+  .stats-bar { grid-template-columns: repeat(2,1fr); padding: 0; }
+  .process-steps { grid-template-columns: repeat(2,1fr); }
+  .process-steps::before { display: none; }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .testi-grid { grid-template-columns: 1fr; }
+  .cta-section { padding: 80px 28px; }
+  footer { padding: 40px 28px; flex-direction: column; text-align: center; }
+  .pricing { padding: 80px 28px; }
+  .process-section { padding: 80px 28px; }
+  .testimonials { padding: 80px 28px; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<canvas id="canvas-hero"></canvas>
+
+<nav id="navbar">
+  <div class="nav-logo">Nexa<span>Web</span> ID</div>
+  <ul class="nav-links">
+    <li><a href="#services">Layanan</a></li>
+    <li><a href="#process">Proses</a></li>
+    <li><a href="#pricing">Harga</a></li>
+    <li><a href="#testimonials">Testimoni</a></li>
+    <li><a href="https://wa.me/6285179614133" class="nav-cta">Konsultasi Gratis</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-tag"><div class="dot"></div> Website Premium · Fast · Professional</div>
+  <h1 class="hero-title">
+    <span class="line">Website yang</span>
+    <span class="line"><em>Mengubah</em> Bisnis</span>
+    <span class="line">Anda</span>
+  </h1>
+  <p class="hero-sub">Kami merancang & membangun website yang tidak sekadar indah — tapi bekerja keras untuk bisnis Anda, 24 jam sehari.</p>
+  <div class="hero-actions">
+    <a href="https://wa.me/6285179614133?text=Halo%20NexaWeb%20ID,%20saya%20ingin%20konsultasi%20pembuatan%20website" class="btn-primary" target="_blank">
+      <span>💬</span> Chat WhatsApp
+    </a>
+    <a href="#services" class="btn-secondary">Lihat Layanan →</a>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar" id="stats">
+  <div class="stat-item">
+    <div class="stat-num" data-target="150">0</div>
+    <div class="stat-label">Project Selesai</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" data-target="98">0</div>
+    <div class="stat-label">Klien Puas (%)</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" data-target="5">0</div>
+    <div class="stat-label">Tahun Pengalaman</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" data-target="24">0</div>
+    <div class="stat-label">Jam Support / Hari</div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="section-label">Layanan Kami</div>
+  <h2 class="section-title">Semua yang Anda <em>Butuhkan</em></h2>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon">🌐</div>
+      <div class="service-name">Website Company Profile</div>
+      <p class="service-desc">Tampil profesional di depan klien dan mitra bisnis. Desain modern, responsif, dan SEO-friendly untuk meningkatkan kepercayaan brand Anda.</p>
+      <div class="service-arrow">Pelajari lebih →</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🛒</div>
+      <div class="service-name">Toko Online / E-Commerce</div>
+      <p class="service-desc">Platform belanja online yang lengkap dengan manajemen produk, payment gateway, dan pengalaman belanja yang mulus di semua perangkat.</p>
+      <div class="service-arrow">Pelajari lebih →</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">📱</div>
+      <div class="service-name">Landing Page Konversi</div>
+      <p class="service-desc">Halaman yang dirancang khusus untuk mengubah pengunjung menjadi pelanggan. Teroptimasi untuk iklan Facebook Ads dan Google Ads.</p>
+      <div class="service-arrow">Pelajari lebih →</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">⚙️</div>
+      <div class="service-name">Sistem Web Aplikasi</div>
+      <p class="service-desc">Dashboard, CRM, sistem manajemen, dan aplikasi web kustom yang dibangun sesuai kebutuhan operasional bisnis Anda secara spesifik.</p>
+      <div class="service-arrow">Pelajari lebih →</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🔍</div>
+      <div class="service-name">SEO & Optimasi</div>
+      <p class="service-desc">Tingkatkan peringkat di Google secara organik. Riset keyword, optimasi on-page, dan strategi konten yang mendatangkan traffic berkualitas.</p>
+      <div class="service-arrow">Pelajari lebih →</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🛡️</div>
+      <div class="service-name">Maintenance & Support</div>
+      <p class="service-desc">Tenang, website Anda selalu kami jaga. Update berkala, backup otomatis, monitoring keamanan, dan support teknis siap membantu Anda.</p>
+      <div class="service-arrow">Pelajari lebih →</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process-section" id="process">
+  <div class="process-inner">
+    <div class="section-label">Cara Kerja Kami</div>
+    <h2 class="section-title">Proses <em>Simpel</em>, Hasil <em>Luar Biasa</em></h2>
+    <div class="process-steps">
+      <div class="process-step">
+        <div class="step-num">01</div>
+        <div class="step-title">Konsultasi</div>
+        <p class="step-desc">Diskusi kebutuhan, tujuan bisnis, dan referensi desain Anda melalui WhatsApp atau video call gratis.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-num">02</div>
+        <div class="step-title">Desain & Mockup</div>
+        <p class="step-desc">Tim desainer kami membuat tampilan visual yang sesuai dengan identitas dan branding bisnis Anda.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-num">03</div>
+        <div class="step-title">Development</div>
+        <p class="step-desc">Website dibangun dengan kode bersih, cepat, dan aman. Anda bisa memantau progres secara real-time.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-num">04</div>
+        <div class="step-title">Launch & Support</div>
+        <p class="step-desc">Website diluncurkan, dan kami tetap mendampingi Anda dengan support penuh pasca-peluncuran.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="section-label">Paket Harga</div>
+  <h2 class="section-title">Transparan & <em>Terjangkau</em></h2>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="price-plan">Starter</div>
+      <div class="price-amount">Rp 1,5 Jt <span>/project</span></div>
+      <div class="price-sub">Cocok untuk usaha kecil & personal</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>Landing page 1–5 halaman</li>
+        <li>Desain responsif mobile</li>
+        <li>Form kontak WhatsApp</li>
+        <li>Setup domain & hosting</li>
+        <li>1 bulan gratis maintenance</li>
+      </ul>
+      <a href="https://wa.me/6285179614133?text=Halo,%20saya%20minat%20paket%20Starter%20NexaWeb%20ID" target="_blank" class="btn-price btn-price-outline">Pilih Paket</a>
+    </div>
+    <div class="price-card featured">
+      <div class="price-plan">Professional</div>
+      <div class="price-amount">Rp 4,5 Jt <span>/project</span></div>
+      <div class="price-sub">Ideal untuk bisnis berkembang</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>Website 5–15 halaman lengkap</li>
+        <li>Desain custom premium UI</li>
+        <li>Integrasi payment gateway</li>
+        <li>Optimasi SEO on-page</li>
+        <li>Dashboard admin panel</li>
+        <li>3 bulan free maintenance</li>
+        <li>Support prioritas 24/7</li>
+      </ul>
+      <a href="https://wa.me/6285179614133?text=Halo,%20saya%20minat%20paket%20Professional%20NexaWeb%20ID" target="_blank" class="btn-price btn-price-solid">Pilih Paket</a>
+    </div>
+    <div class="price-card">
+      <div class="price-plan">Enterprise</div>
+      <div class="price-amount">Custom <span>harga</span></div>
+      <div class="price-sub">Solusi enterprise & skala besar</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>Sistem & fitur tak terbatas</li>
+        <li>Aplikasi web skala enterprise</li>
+        <li>Integrasi API & third-party</li>
+        <li>Tim dedicated developer</li>
+        <li>SLA & uptime guarantee</li>
+        <li>6 bulan free maintenance</li>
+        <li>Onboarding & training tim</li>
+      </ul>
+      <a href="https://wa.me/6285179614133?text=Halo,%20saya%20ingin%20diskusi%20paket%20Enterprise%20NexaWeb%20ID" target="_blank" class="btn-price btn-price-outline">Diskusi Sekarang</a>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="testimonials">
+  <div class="testimonials-inner">
+    <div class="section-label">Testimoni Klien</div>
+    <h2 class="section-title">Mereka Sudah <em>Merasakan</em>-nya</h2>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Website toko online kami jadi jauh lebih profesional dan penjualan meningkat 3x lipat setelah pakai NexaWeb ID. Timnya responsif dan hasilnya melebihi ekspektasi!"</p>
+        <div class="testi-author">
+          <div class="testi-avatar">RH</div>
+          <div>
+            <div class="testi-name">Rina Hartono</div>
+            <div class="testi-role">Pemilik Toko Fashion Online</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Proses pengerjaan cepat, komunikasinya enak banget. Website company profile kami selesai dalam 7 hari dan hasilnya sangat memuaskan. Highly recommended!"</p>
+        <div class="testi-author">
+          <div class="testi-avatar">BP</div>
+          <div>
+            <div class="testi-name">Budi Prakoso</div>
+            <div class="testi-role">Direktur CV Maju Bersama</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Sistem manajemen yang dibuatkan NexaWeb ID benar-benar memudahkan operasional kami. Support-nya cepat dan profesional. Sudah 2 tahun pakai dan puas terus!"</p>
+        <div class="testi-author">
+          <div class="testi-avatar">SA</div>
+          <div>
+            <div class="testi-name">Siti Amalia</div>
+            <div class="testi-role">Manager Operasional PT Sumber Rejeki</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <div class="cta-glow"></div>
+  <div class="cta-inner">
+    <h2 class="cta-title">Siap <em>Memulai</em> Proyek Anda?</h2>
+    <p class="cta-sub">Konsultasi gratis, tanpa syarat. Ceritakan kebutuhan Anda dan kami siap wujudkan dalam realita digital.</p>
+    <div class="cta-buttons">
+      <a href="https://wa.me/6285179614133?text=Halo%20NexaWeb%20ID!%20Saya%20ingin%20konsultasi%20gratis%20untuk%20pembuatan%20website." target="_blank" class="wa-btn">
+        <span class="wa-icon">📲</span> Hubungi via WhatsApp · 0851-7961-4133
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Nexa<span>Web</span> ID</div>
+  <ul class="footer-links">
+    <li><a href="#services">Layanan</a></li>
+    <li><a href="#pricing">Harga</a></li>
+    <li><a href="https://wa.me/6285179614133" target="_blank">WhatsApp</a></li>
+  </ul>
+  <div class="footer-copy">© 2025 NexaWeb ID. Semua hak dilindungi.</div>
+</footer>
+
+<a href="https://wa.me/6285179614133?text=Halo%20NexaWeb%20ID,%20saya%20ingin%20konsultasi!" class="float-wa" target="_blank">💬</a>
+
+<script>
+// ============ CUSTOM CURSOR ============
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+
+function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '18px'; cursor.style.height = '18px';
+    ring.style.width = '56px'; ring.style.height = '56px';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '10px'; cursor.style.height = '10px';
+    ring.style.width = '38px'; ring.style.height = '38px';
+  });
+});
+
+// ============ THREE.JS 3D SCENE ============
+const canvas = document.getElementById('canvas-hero');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x000000, 0);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.set(0, 0, 18);
+
+// Ambient + point lights
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
+scene.add(ambientLight);
+
+const pointLight1 = new THREE.PointLight(0x00e5ff, 2.5, 80);
+pointLight1.position.set(10, 10, 10);
+scene.add(pointLight1);
+
+const pointLight2 = new THREE.PointLight(0x7c3aed, 2, 80);
+pointLight2.position.set(-10, -5, 5);
+scene.add(pointLight2);
+
+// Floating geometric objects
+const objects = [];
+const geometries = [
+  new THREE.IcosahedronGeometry(1.2, 1),
+  new THREE.OctahedronGeometry(1, 0),
+  new THREE.TetrahedronGeometry(1.1, 0),
+  new THREE.IcosahedronGeometry(0.8, 0),
+  new THREE.OctahedronGeometry(1.3, 0),
+  new THREE.IcosahedronGeometry(1, 1),
+  new THREE.TetrahedronGeometry(0.9, 0),
+];
+
+const matOptions = [
+  { color: 0x00e5ff, emissive: 0x003344, metalness: 0.9, roughness: 0.1 },
+  { color: 0x7c3aed, emissive: 0x220055, metalness: 0.8, roughness: 0.2 },
+  { color: 0xffffff, emissive: 0x111133, metalness: 1.0, roughness: 0.05 },
+  { color: 0x00e5ff, emissive: 0x001122, metalness: 0.7, roughness: 0.3 },
+];
+
+const positions = [
+  [-9, 4, -5], [8, 5, -8], [-6, -5, -3], [9, -4, -6],
+  [0, 7, -10], [-12, 1, -7], [12, 0, -9]
+];
+
+for (let i = 0; i < geometries.length; i++) {
+  const mat = matOptions[i % matOptions.length];
+  const material = new THREE.MeshStandardMaterial(mat);
+  const mesh = new THREE.Mesh(geometries[i], material);
+  mesh.position.set(...positions[i]);
+  mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
+  scene.add(mesh);
+  objects.push({ mesh, speed: 0.003 + Math.random() * 0.004, phase: Math.random() * Math.PI * 2 });
+}
+
+// Particle field
+const particleCount = 350;
+const particleGeom = new THREE.BufferGeometry();
+const pPositions = new Float32Array(particleCount * 3);
+for (let i = 0; i < particleCount; i++) {
+  pPositions[i * 3] = (Math.random() - 0.5) * 60;
+  pPositions[i * 3 + 1] = (Math.random() - 0.5) * 40;
+  pPositions[i * 3 + 2] = (Math.random() - 0.5) * 30 - 15;
+}
+particleGeom.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+const particleMat = new THREE.PointsMaterial({ color: 0x00e5ff, size: 0.08, transparent: true, opacity: 0.55 });
+const particles = new THREE.Points(particleGeom, particleMat);
+scene.add(particles);
+
+// Wireframe ring
+const ringGeom = new THREE.TorusGeometry(6, 0.04, 16, 80);
+const ringMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff, wireframe: false, transparent: true, opacity: 0.12 });
+const torus = new THREE.Mesh(ringGeom, ringMat);
+torus.position.set(0, 0, -10);
+scene.add(torus);
+
+// Mouse influence
+let mouseX = 0, mouseY = 0;
+document.addEventListener('mousemove', e => {
+  mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+  mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+// Scroll-based camera
+let scrollY = 0;
+window.addEventListener('scroll', () => { scrollY = window.scrollY; });
+
+let time = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  time += 0.008;
+
+  objects.forEach(({ mesh, speed, phase }) => {
+    mesh.rotation.x += speed * 0.8;
+    mesh.rotation.y += speed;
+    mesh.position.y += Math.sin(time + phase) * 0.008;
+  });
+
+  particles.rotation.y += 0.0005;
+  particles.rotation.x += 0.0002;
+
+  torus.rotation.x += 0.003;
+  torus.rotation.y += 0.005;
+
+  // Mouse parallax
+  camera.position.x += (mouseX * 2.5 - camera.position.x) * 0.025;
+  camera.position.y += (-mouseY * 2 - camera.position.y) * 0.025;
+
+  // Scroll camera drift
+  camera.position.z = 18 - scrollY * 0.005;
+  scene.rotation.y = scrollY * 0.0003;
+
+  // Light orbit
+  pointLight1.position.x = Math.sin(time * 0.5) * 15;
+  pointLight1.position.z = Math.cos(time * 0.5) * 15;
+  pointLight2.position.x = Math.sin(time * 0.5 + Math.PI) * 12;
+  pointLight2.position.z = Math.cos(time * 0.5 + Math.PI) * 12;
+
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ============ GSAP ANIMATIONS ============
+gsap.registerPlugin(ScrollTrigger);
+
+// Navbar scroll
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// Hero animations
+const tl = gsap.timeline({ delay: 0.3 });
+tl.to('.hero-tag', { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' })
+  .to('.hero-title', { opacity: 1, y: 0, duration: 1, ease: 'power4.out' }, '-=0.3')
+  .to('.hero-sub', { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, '-=0.5')
+  .to('.hero-actions', { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, '-=0.4');
+
+// Stats counter
+ScrollTrigger.create({
+  trigger: '#stats',
+  start: 'top 80%',
+  once: true,
+  onEnter: () => {
+    document.querySelectorAll('.stat-num').forEach(el => {
+      const target = +el.getAttribute('data-target');
+      gsap.to({ val: 0 }, {
+        val: target, duration: 2, ease: 'power2.out',
+        onUpdate: function() { el.textContent = Math.round(this.targets()[0].val) + (el.getAttribute('data-target') === '98' ? '%' : '+'); }
+      });
+    });
+  }
+});
+
+// Services
+gsap.utils.toArray('.section-label').forEach(el => {
+  gsap.to(el, { opacity: 1, scrollTrigger: { trigger: el, start: 'top 85%' }, duration: 0.6 });
+});
+
+gsap.utils.toArray('.section-title').forEach(el => {
+  gsap.to(el, { opacity: 1, y: 0, scrollTrigger: { trigger: el, start: 'top 85%' }, duration: 0.9, ease: 'power3.out' });
+});
+
+gsap.utils.toArray('.service-card').forEach((card, i) => {
+  gsap.to(card, {
+    opacity: 1, y: 0, duration: 0.7, delay: i * 0.08, ease: 'power3.out',
+    scrollTrigger: { trigger: card, start: 'top 88%' }
+  });
+});
+
+// Process steps
+gsap.utils.toArray('.process-step').forEach((step, i) => {
+  gsap.to(step, {
+    opacity: 1, y: 0, duration: 0.7, delay: i * 0.12, ease: 'power3.out',
+    scrollTrigger: { trigger: step, start: 'top 88%' }
+  });
+});
+
+// Pricing cards
+gsap.utils.toArray('.price-card').forEach((card, i) => {
+  gsap.to(card, {
+    opacity: 1, y: 0, duration: 0.8, delay: i * 0.12, ease: 'power3.out',
+    scrollTrigger: { trigger: card, start: 'top 88%' }
+  });
+});
+
+// Testimonials
+gsap.utils.toArray('.testi-card').forEach((card, i) => {
+  gsap.to(card, {
+    opacity: 1, y: 0, duration: 0.7, delay: i * 0.1, ease: 'power3.out',
+    scrollTrigger: { trigger: card, start: 'top 88%' }
+  });
+});
+
+// CTA
+gsap.to('.cta-title', { opacity: 1, y: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.cta-title', start: 'top 85%' } });
+gsap.to('.cta-sub', { opacity: 1, duration: 0.8, delay: 0.2, ease: 'power2.out', scrollTrigger: { trigger: '.cta-sub', start: 'top 88%' } });
+gsap.to('.cta-buttons', { opacity: 1, duration: 0.8, delay: 0.3, ease: 'power2.out', scrollTrigger: { trigger: '.cta-buttons', start: 'top 90%' } });
+
+// Parallax on geometric shapes via scroll
+gsap.to('#canvas-hero', {
+  yPercent: -15,
+  ease: 'none',
+  scrollTrigger: { trigger: 'body', start: 'top top', end: 'bottom bottom', scrub: 1 }
+});
+</script>
+</body>
+</html>
